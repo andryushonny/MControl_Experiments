@@ -12,6 +12,7 @@ dependencies = [
     "zstandard",
     "torch",
     "kornia",
+    "tqdm",                  # imported by XFeat (accelerated_features)
     "jupyterlab",
     "ipykernel",
     "mcontrol @ git+https://github.com/andryushonny/MControl",
