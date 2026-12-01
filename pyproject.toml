@@ -1,0 +1,36 @@
+[project]
+name = "mcontrol-experiments"
+version = "0.1.0"
+description = "Stitching experiments on the real ATR8300 microscope through MControl"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "opencv-python",
+    "matplotlib",
+    "pandas",
+    "zstandard",
+    "torch",
+    "kornia",
+    "jupyterlab",
+    "ipykernel",
+    "mcontrol @ git+https://github.com/andryushonny/MControl",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+# CUDA build of torch for the RTX 2050 (Windows and Linux); macOS gets the plain one
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

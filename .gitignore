@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+third_party/
+*.tmp
+.claude/
+gui/target/
