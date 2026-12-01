@@ -76,25 +76,33 @@ class Scope:
         return out
 
     # ---------------------------------------------------------- 0. Prepare
-    def set_exposure(self, target=0.85, sat_max=2e-4, iters=8, ms0=None):
+    def set_exposure(self, target=0.85, sat_max=2e-4, iters=8, ms0=None, ms_min=0.05, ms_max=150.0):
         """Manual exposure so that the 99.9th percentile sits at `target` of full scale with almost nothing
-        saturated: multiplicative steps, at most `iters` snaps. Returns [(ms, p99.9, saturated)]."""
+        saturated: multiplicative steps, at most `iters` snaps. Returns [(ms, p99.9, saturated)].
+        Never above ms_max: mc-server waits only 200 ms for a frame (CameraGetImageBuffer), a longer exposure
+        gives E503 "SDK code -12" (time-out) on every frame. A frame still dark at ms_max -> more light, not time."""
         cam = self.m.camera
+        if not self.m.light.level:
+            raise RuntimeError("light is off (level 0): switch it on (m.light.level = 3..5) before setting the exposure")
         cam.auto_exposure(False)
-        ms = ms0 or cam.exposure_ms or 10.0
+        ms = float(np.clip(ms0 or cam.exposure_ms or 20.0, ms_min, ms_max))
         hist = []
         for _ in range(iters):
             cam.exposure_ms = ms
-            time.sleep(0.05)
+            time.sleep(0.05 + ms / 1000)
             p, sat = calib.exposure_stats(self.m.snap(settle_ms=0).raw())
             hist.append((ms, p, sat))
             if sat > sat_max:
-                ms *= 0.6
+                ms = max(ms_min, ms * 0.6)
                 continue
             k = target / max(p, 1e-3)
             if abs(k - 1) < 0.03:
                 break
-            ms *= float(np.clip(k, 0.3, 3.0))
+            new = float(np.clip(ms * np.clip(k, 0.3, 3.0), ms_min, ms_max))
+            if new == ms == ms_max:
+                print(f"!! at {ms_max} ms the frame is still dark (p99.9 = {p:.2f}): raise the light level, not the exposure")
+                break
+            ms = new
         cam.exposure_ms = ms
         return hist
 
