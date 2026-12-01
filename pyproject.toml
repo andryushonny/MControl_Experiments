@@ -22,6 +22,7 @@ dev = ["pytest"]
 
 [tool.uv]
 package = false
+cache-dir = ".uv-cache"          # every downloaded wheel stays in the project: `uv sync --offline` works later
 
 # CUDA build of torch for the RTX 2050 (Windows and Linux); macOS gets the plain one
 [tool.uv.sources]

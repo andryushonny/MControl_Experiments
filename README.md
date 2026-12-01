@@ -26,7 +26,12 @@ It does not use MStitch or MStitchX. The library is in `mcx/`, the experiments a
 uv sync                                   # torch from the CUDA 12.6 index (RTX 2050), kornia, mcontrol from git
 uv run jupyter lab experiments/experiment01.ipynb
 ```
-The first XFeat call clones `verlab/accelerated_features` (with its weights) into `third_party/`. After that it runs offline.
+**Everything in advance (bad internet at the microscope):**
+```
+uv sync                                   # .venv + every wheel in .uv-cache/ (torch CUDA ~2.5 GB)
+uv run python tools/prefetch.py           # XFeat + LighterGlue weights into third_party/, GPU check, GUI build
+```
+After that the network is needed only for mc-server: `uv sync --offline`, the notebook and the GUI all work offline.
 
 In the notebook:
 - `ONLINE = True` shoots on the microscope (mc-server must be running).

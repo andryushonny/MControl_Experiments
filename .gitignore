@@ -6,3 +6,4 @@ third_party/
 *.tmp
 .claude/
 gui/target/
+.uv-cache/
