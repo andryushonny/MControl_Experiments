@@ -76,14 +76,16 @@ class Scope:
         return out
 
     # ---------------------------------------------------------- 0. Prepare
-    def set_exposure(self, target=0.85, sat_max=2e-4, iters=8, ms0=None, ms_min=0.05, ms_max=150.0):
+    def set_exposure(self, target=0.85, sat_max=2e-4, iters=8, ms0=None, ms_min=0.05, ms_max=150.0, light=3):
         """Manual exposure so that the 99.9th percentile sits at `target` of full scale with almost nothing
         saturated: multiplicative steps, at most `iters` snaps. Returns [(ms, p99.9, saturated)].
         Never above ms_max: mc-server waits only 200 ms for a frame (CameraGetImageBuffer), a longer exposure
         gives E503 "SDK code -12" (time-out) on every frame. A frame still dark at ms_max -> more light, not time."""
         cam = self.m.camera
-        if not self.m.light.level:
-            raise RuntimeError("light is off (level 0): switch it on (m.light.level = 3..5) before setting the exposure")
+        if not self.m.light.level:                      # mc-server starts, and falls back to its safe state, with the light off
+            print(f"light was off: switching it on, level {light}")
+            self.m.light.level = light
+            time.sleep(0.5)
         cam.auto_exposure(False)
         ms = float(np.clip(ms0 or cam.exposure_ms or 20.0, ms_min, ms_max))
         hist = []
